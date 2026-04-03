@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SSL Test Email Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Mono','Courier New',monospace;background:#0d0f14;min-height:100vh;color:#e8e2d4}
+.hdr{background:#111318;border-bottom:1px solid #2a2d35;padding:16px 24px;display:flex;align-items:center;gap:12px}
+.badge{background:#e8602c;color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:11px;letter-spacing:.12em;padding:4px 10px;border-radius:2px}
+.hdr-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:#e8e2d4}
+.hdr-sub{font-size:11px;color:#5a5f6b;margin-left:auto}
+.layout{display:grid;grid-template-columns:310px 1fr;height:calc(100vh - 53px)}
+.ctrl{background:#111318;border-right:1px solid #1e2128;padding:22px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+.sec-lbl{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;color:#e8602c;text-transform:uppercase;margin-bottom:10px}
+.fld-lbl{font-size:11px;color:#8a8f9a;letter-spacing:.06em;margin-bottom:5px}
+.fld-group{display:flex;flex-direction:column;gap:11px}
+input[type=text],input[type=date],input[type=time]{width:100%;background:#1a1d24;border:1px solid #2a2d38;border-radius:4px;color:#e8e2d4;font-family:'DM Mono',monospace;font-size:13px;padding:9px 11px;outline:none;transition:border-color .15s}
+input:focus{border-color:#e8602c}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{filter:invert(.4);cursor:pointer}
+.mod-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mod-btn{background:#1a1d24;border:1px solid #2a2d38;border-radius:4px;color:#8a8f9a;font-family:'DM Mono',monospace;font-size:12px;padding:11px 8px;cursor:pointer;text-align:center;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.mod-btn .ico{font-size:18px}
+.mod-btn.on{background:#1e1208;border-color:#e8602c;color:#e8602c}
+.addon{background:#1a1d24;border:1px solid #2a2d38;border-radius:4px;padding:13px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:11px;margin-bottom:8px}
+.addon.on{background:#0e1a10;border-color:#3a8c45}
+.addon:last-child{margin-bottom:0}
+.chk{width:17px;height:17px;border-radius:3px;border:1.5px solid #3a3d48;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s}
+.addon.on .chk{background:#3a8c45;border-color:#3a8c45}
+.chk svg{display:none}
+.addon.on .chk svg{display:block}
+.addon-ttl{font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:#e8e2d4;margin-bottom:2px}
+.addon-dsc{font-size:11px;color:#5a5f6b;line-height:1.5}
+#bike-addon{display:none}
+.preview{background:#0d0f14;overflow-y:auto;display:flex;flex-direction:column}
+.prev-bar{background:#111318;border-bottom:1px solid #1e2128;padding:9px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.prev-lbl{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;color:#5a5f6b;text-transform:uppercase}
+.copy-btn{margin-left:auto;background:#e8602c;color:#fff;border:none;border-radius:3px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;padding:7px 16px;cursor:pointer;transition:background .15s}
+.copy-btn:hover{background:#d4521f}
+.copy-btn.done{background:#3a8c45}
+.ewrap{padding:28px 36px;max-width:660px;margin:0 auto;width:100%;font-size:13px;line-height:1.85;color:#c0bdb5}
+.emeta{background:#111318;border:1px solid #1e2128;border-radius:6px;padding:13px 16px;margin-bottom:22px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.mr{display:flex;gap:10px}
+.mk{color:#5a5f6b;width:46px;flex-shrink:0}
+.mv{color:#c0bdb5}
+.mv.hi{color:#e8e2d4}
+.e-subject-lbl{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;color:#5a5f6b;text-transform:uppercase;margin-bottom:5px}
+.e-subject{color:#e8e2d4;font-size:14px;font-weight:500;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #2a2d38}
+.e-appt-lbl{font-size:12px;color:#8a8f9a;margin-bottom:5px}
+.e-appt-date{color:#e8e2d4;margin-bottom:2px}
+.e-appt-time{color:#e8e2d4;margin-bottom:14px}
+.e-p{margin-bottom:13px}
+.e-rule{color:#2a2d38;margin:5px 0;font-size:13px;letter-spacing:-.5px}
+.e-sh{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;color:#e8e2d4;margin-bottom:9px}
+.e-bullet{display:flex;gap:8px;margin-bottom:7px;align-items:flex-start}
+.e-bullet-arrow{color:#e8602c;flex-shrink:0;margin-top:2px}
+.e-bullet.green .e-bullet-arrow{color:#3a8c45}
+.rules-box{background:#180f08;border:1px solid #5a2e10;border-radius:6px;padding:15px 17px;margin-bottom:15px}
+.rule-row{display:flex;align-items:flex-start;gap:11px;margin-bottom:11px}
+.rule-row:last-child{margin-bottom:0}
+.rule-icon{font-size:15px;flex-shrink:0;line-height:1}
+.rule-lbl{color:#f07040;font-family:'Syne',sans-serif;font-size:12px;font-weight:600;letter-spacing:.04em}
+.rule-detail{color:#c0bdb5;font-size:12px}
+.lactate-box{background:#0e1a10;border-left:2px solid #3a8c45;padding:13px 15px;border-radius:0 4px 4px 0;margin-bottom:13px}
+@media(max-width:680px){
+  .layout{grid-template-columns:1fr;height:auto}
+  .ctrl{border-right:none;border-bottom:1px solid #1e2128}
+  .hdr-sub{display:none}
+  .ewrap{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="badge">SSL</div>
+  <div class="hdr-title">VO2 Max Test Email Builder</div>
+  <div class="hdr-sub">Sport Speed Lab</div>
+</div>
+
+<div class="layout">
+  <!-- CONTROLS -->
+  <div class="ctrl">
+    <div>
+      <div class="sec-lbl">Client Info</div>
+      <div class="fld-group">
+        <div>
+          <div class="fld-lbl">Client Name</div>
+          <input type="text" id="inp-name" placeholder="e.g. Joel Hamm" oninput="render()"/>
+        </div>
+        <div>
+          <div class="fld-lbl">Test Date</div>
+          <input type="date" id="inp-date" oninput="render()"/>
+        </div>
+        <div>
+          <div class="fld-lbl">Appointment Time</div>
+          <input type="time" id="inp-time" oninput="render()"/>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">Test Modality</div>
+      <div class="mod-row">
+        <button class="mod-btn on" id="btn-run" onclick="setModality('run')">
+          <span class="ico">🏃</span><span>Running</span>
+        </button>
+        <button class="mod-btn" id="btn-bike" onclick="setModality('bike')">
+          <span class="ico">🚴</span><span>Cycling</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-lbl">Add-Ons</div>
+      <div class="addon" id="bike-addon" onclick="toggle('own-bike')">
+        <div class="chk" id="chk-own-bike">
+          <svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 4L4 7L10 1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="addon-ttl">Bringing My Own Bike</div>
+          <div class="addon-dsc">Adds this to the What to Bring list.</div>
+        </div>
+      </div>
+      <div class="addon" id="addon-lactate" onclick="toggle('lactate')">
+        <div class="chk" id="chk-lactate">
+          <svg width="11" height="8" viewBox="0 0 11 8" fill="none"><path d="M1 4L4 7L10 1" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="addon-ttl">Lactate Threshold Assessment</div>
+          <div class="addon-dsc">Fingertip blood sampling at each stage. Identifies LT1 + LT2.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:11px;color:#3a3d48;line-height:1.6">Changes reflect live in the preview →</div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview">
+    <div class="prev-bar">
+      <div class="prev-lbl">Email Preview</div>
+      <button class="copy-btn" id="copy-btn" onclick="copyText()">Copy Text</button>
+    </div>
+    <div class="ewrap">
+      <div class="emeta">
+        <div class="mr"><span class="mk">TO</span><span class="mv hi" id="meta-name">[Client Name]</span></div>
+        <div class="mr"><span class="mk">DATE</span><span class="mv" id="meta-date">[DATE] @ [TIME]</span></div>
+        <div class="mr"><span class="mk">TEST</span><span class="mv" id="meta-test">VO₂ Max Running Test</span></div>
+      </div>
+      <div id="email-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROTOCOLS = {
+  run: {
+    label: "Running",
+    testName: "VO\u2082 Max Running Test",
+    equipment: "treadmill",
+    protocol: [
+      "The test takes place on a treadmill using a graded incremental protocol.",
+      "Speed and/or incline increases every 1\u20133 minutes until volitional exhaustion.",
+      "You'll wear a metabolic mask that measures your oxygen consumption in real time.",
+      "The full test typically lasts 15\u201325 minutes from first stage to finish."
+    ],
+    bringItems: ["Running shoes","Towel","Water bottle","Typical running clothing"]
+  },
+  bike: {
+    label: "Cycling",
+    testName: "VO\u2082 Max Cycling Test",
+    equipment: "cycle ergometer",
+    protocol: [
+      "The test takes place on a calibrated cycle ergometer with a controlled power output.",
+      "Resistance increases incrementally every 1\u20133 minutes until volitional exhaustion.",
+      "You'll wear a metabolic mask that measures your oxygen consumption in real time.",
+      "The full test typically lasts 15\u201325 minutes from first stage to finish."
+    ],
+    bringItems: ["Bike shoes","Water bottle","Towel","Typical cycling clothing"]
+  }
+};
+
+const RULES = [
+  {icon:"🏃", label:"No Exercise", detail:"24 hours before your test"},
+  {icon:"🍽️", label:"No Food", detail:"12 hours before your test"},
+  {icon:"☕", label:"No Caffeine", detail:"12 hours before your test"},
+  {icon:"🍺", label:"No Alcohol", detail:"12 hours before your test"},
+  {icon:"💧", label:"Hydration Matters", detail:"drink water normally; your hydration status will be recorded"}
+];
+
+let modality = "run";
+let flags = { lactate: false, "own-bike": false };
+
+function setModality(m) {
+  modality = m;
+  document.getElementById("btn-run").classList.toggle("on", m === "run");
+  document.getElementById("btn-bike").classList.toggle("on", m === "bike");
+  document.getElementById("bike-addon").style.display = m === "bike" ? "flex" : "none";
+  render();
+}
+
+function toggle(key) {
+  flags[key] = !flags[key];
+  const addon = document.getElementById(key === "lactate" ? "addon-lactate" : "bike-addon");
+  const chk = document.getElementById("chk-" + key);
+  addon.classList.toggle("on", flags[key]);
+  chk.classList.toggle("on", flags[key]);
+  render();
+}
+
+function fmtDate(s) {
+  if (!s) return "[DATE]";
+  const d = new Date(s + "T12:00:00");
+  return d.toLocaleDateString("en-US", {weekday:"long",month:"long",day:"numeric",year:"numeric"});
+}
+function fmtTime(s) {
+  if (!s) return "[TIME]";
+  const [h,m] = s.split(":").map(Number);
+  return `${h%12||12}:${String(m).padStart(2,"0")} ${h>=12?"PM":"AM"}`;
+}
+
+function rule() { return '<div class="e-rule">' + "\u2500".repeat(45) + "</div>"; }
+function sh(t) { return `<div class="e-sh">${t}</div>`; }
+function p(t,style="") { return `<p class="e-p"${style?` style="${style}"`:""}>${t}</p>`; }
+function bullet(t,green=false) {
+  return `<div class="e-bullet${green?" green":""}"><span class="e-bullet-arrow">&#9658;</span><span>${t}</span></div>`;
+}
+
+function render() {
+  const name = document.getElementById("inp-name").value.trim() || "[Client Name]";
+  const date = fmtDate(document.getElementById("inp-date").value);
+  const time = fmtTime(document.getElementById("inp-time").value);
+  const proto = PROTOCOLS[modality];
+  const lactate = flags.lactate;
+  const ownBike = flags["own-bike"];
+  const subject = `${name} - ${proto.testName}${lactate?" + Lactate Assessment":""} at Sport Speed Lab - ${date} ${time}`;
+
+  const bring = ownBike && modality === "bike"
+    ? ["Your own bike (we'll mount it on our trainer)", ...proto.bringItems]
+    : proto.bringItems;
+
+  // Update meta bar
+  document.getElementById("meta-name").textContent = name;
+  document.getElementById("meta-date").textContent = `${date} @ ${time}`;
+  document.getElementById("meta-test").textContent = `${proto.testName}${lactate?" + Lactate":""}`;
+
+  let html = "";
+
+  // Subject
+  html += `<div class="e-subject-lbl">Subject</div>`;
+  html += `<div class="e-subject">${subject}</div>`;
+
+  // Greeting
+  html += p(`Hi <span style="color:#e8602c;font-weight:500">${name}</span>,`);
+
+  // Appointment block
+  html += `<div class="e-appt-lbl">Appointment date and time</div>`;
+  html += `<div class="e-appt-date">${date}</div>`;
+  html += `<div class="e-appt-time">${time}</div><br>`;
+
+  // Intro
+  html += p(`This is a quick heads-up about your upcoming <span style="color:#e8e2d4">${proto.testName}${lactate?" + Lactate Assessment":""}</span> scheduled for <span style="color:#e8e2d4">${date}</span> at <span style="color:#e8e2d4">${time}</span> here at Sport Speed Lab. Read through everything below so you arrive prepared.`);
+
+  // Rules
+  html += rule() + sh("⚠️&nbsp; BEFORE YOUR TEST \u2014 IMPORTANT RULES") + rule();
+  html += '<div class="rules-box">';
+  RULES.forEach(r => {
+    html += `<div class="rule-row"><span class="rule-icon">${r.icon}</span><div><span class="rule-lbl">${r.label}</span><span class="rule-detail"> \u2014 ${r.detail}</span></div></div>`;
+  });
+  html += "</div>";
+
+  // What to Expect
+  html += rule() + sh(`WHAT TO EXPECT \u2014 ${proto.testName.toUpperCase()}`) + rule();
+  html += '<div style="margin-bottom:13px">';
+  proto.protocol.forEach(l => { html += bullet(l); });
+  html += "</div>";
+
+  // Lactate add-on
+  if (lactate) {
+    html += rule() + sh("ADD-ON: LACTATE THRESHOLD ASSESSMENT") + rule();
+    html += '<div class="lactate-box">';
+    html += p(`Because you've added the Lactate Threshold Assessment, we'll be taking small fingertip blood samples at each stage of the ${proto.equipment} test.`,"color:#a8c4a8");
+    html += bullet("A lancet (similar to a diabetic finger-prick device) is used at the end of each stage \u2014 quick and minimally uncomfortable.", true);
+    html += bullet("Each drop is analyzed immediately on our lactate analyzer, giving us real-time data throughout the test.", true);
+    html += bullet("This identifies your lactate threshold \u2014 an important point for endurance athletes.", true);
+    html += bullet("Adds approximately 5\u201310 minutes to your total test time.", true);
+    html += p("Combined with your VO\u2082 max result, lactate data gives us a precise picture of your aerobic fitness and allows us to prescribe zones dialed in to your physiology.","color:#a8c4a8;margin-top:10px;margin-bottom:0");
+    html += "</div>";
+  }
+
+  // What to Bring
+  html += rule() + sh("WHAT TO BRING") + rule();
+  html += '<div style="margin-bottom:13px">';
+  bring.forEach(item => { html += bullet(item); });
+  html += "</div>";
+
+  // Closing
+  html += rule();
+  html += p("If you have any questions before your appointment, don't hesitate to reach out. We're looking forward to seeing what you're made of.","margin-top:13px");
+  html += p("Thank you,","margin-bottom:0");
+
+  document.getElementById("email-body").innerHTML = html;
+}
+
+function buildPlainText() {
+  const name = document.getElementById("inp-name").value.trim() || "[Client Name]";
+  const date = fmtDate(document.getElementById("inp-date").value);
+  const time = fmtTime(document.getElementById("inp-time").value);
+  const proto = PROTOCOLS[modality];
+  const lactate = flags.lactate;
+  const ownBike = flags["own-bike"];
+  const subject = `${name} - ${proto.testName}${lactate?" + Lactate Assessment":""} at Sport Speed Lab - ${date} ${time}`;
+  const bring = ownBike && modality === "bike"
+    ? ["Your own bike (we'll mount it on our trainer)", ...proto.bringItems]
+    : proto.bringItems;
+  const L = [];
+  L.push(`Subject: ${subject}`);
+  L.push("");
+  L.push(`Hi ${name},`);
+  L.push("");
+  L.push("Appointment date and time");
+  L.push(date);
+  L.push(time);
+  L.push("");
+  L.push(`This is a quick heads-up about your upcoming ${proto.testName}${lactate?" + Lactate Assessment":""} scheduled for ${date} at ${time} here at Sport Speed Lab. Read through everything below so you arrive prepared.`);
+  L.push("");
+  L.push("\u2500".repeat(45));
+  L.push("\u26a0\ufe0f  BEFORE YOUR TEST \u2014 IMPORTANT RULES");
+  L.push("\u2500".repeat(45));
+  L.push("");
+  L.push("• 🏃 No Exercise \u2014 24 hours before your test");
+  L.push("• 🍽\ufe0f No Food \u2014 12 hours before your test");
+  L.push("• ☕ No Caffeine \u2014 12 hours before your test");
+  L.push("• 🍺 No Alcohol \u2014 12 hours before your test");
+  L.push("• 💧 Hydration Matters \u2014 drink water normally; your hydration status will be recorded");
+  L.push("");
+  L.push("\u2500".repeat(45));
+  L.push(`WHAT TO EXPECT \u2014 ${proto.testName.toUpperCase()}`);
+  L.push("\u2500".repeat(45));
+  L.push("");
+  proto.protocol.forEach(l => L.push(`• ${l}`));
+  if (lactate) {
+    L.push("");
+    L.push("\u2500".repeat(45));
+    L.push("ADD-ON: LACTATE THRESHOLD ASSESSMENT");
+    L.push("\u2500".repeat(45));
+    L.push("");
+    L.push(`Because you've added the Lactate Threshold Assessment, we'll be taking small fingertip blood samples at each stage of the ${proto.equipment} test.`);
+    L.push("");
+    L.push("• A lancet (similar to a diabetic finger-prick device) is used at the end of each stage \u2014 quick and minimally uncomfortable.");
+    L.push("• Each drop is analyzed immediately on our lactate analyzer, giving us real-time data.");
+    L.push("• This identifies your lactate threshold \u2014 an important point for endurance athletes.");
+    L.push("• Adds approximately 5\u201310 minutes to your total test time.");
+    L.push("");
+    L.push("Combined with your VO\u2082 max result, lactate data gives us a precise picture of your aerobic fitness and allows us to prescribe zones dialed in to your physiology.");
+  }
+  L.push("");
+  L.push("\u2500".repeat(45));
+  L.push("WHAT TO BRING");
+  L.push("\u2500".repeat(45));
+  L.push("");
+  bring.forEach(item => L.push(`• ${item}`));
+  L.push("");
+  L.push("\u2500".repeat(45));
+  L.push("");
+  L.push("If you have any questions before your appointment, don't hesitate to reach out. We're looking forward to seeing what you're made of.");
+  L.push("");
+  L.push("Thank you,");
+  return L.join("\n");
+}
+
+function copyText() {
+  const text = buildPlainText();
+  const btn = document.getElementById("copy-btn");
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    btn.textContent = "✓ Copied!";
+    btn.classList.add("done");
+    setTimeout(() => { btn.textContent = "Copy Text"; btn.classList.remove("done"); }, 2000);
+  } catch(e) {
+    navigator.clipboard && navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = "✓ Copied!";
+      btn.classList.add("done");
+      setTimeout(() => { btn.textContent = "Copy Text"; btn.classList.remove("done"); }, 2000);
+    });
+  }
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
